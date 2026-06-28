@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Responden Ekonomi</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Custom animation for results display */
+        @keyframes slideInFade {
+            0% { opacity: 0; transform: translateY(1.5rem); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .animate-in {
+            animation: slideInFade 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        /* Custom scrollbar for tables */
+        ::-webkit-scrollbar {
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-100 via-blue-50 to-indigo-100 p-4 md:p-8 font-sans text-slate-800 selection:bg-blue-200">
+    <div class="max-w-5xl mx-auto space-y-8">
+        
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-700 p-8 rounded-3xl shadow-xl shadow-indigo-200/50 text-white relative overflow-hidden">
+            <!-- Decorative circle -->
+            <div class="absolute -top-24 -right-24 w-64 h-64 bg-white opacity-5 rounded-full blur-3xl"></div>
+            <div class="absolute -bottom-24 -left-24 w-64 h-64 bg-white opacity-10 rounded-full blur-2xl"></div>
+            
+            <div class="relative flex items-center gap-6">
+                <div class="bg-white/20 p-4 rounded-2xl backdrop-blur-md shadow-inner border border-white/20">
+                    <i data-lucide="calculator" class="text-white" style="width: 36px; height: 36px;"></i>
+                </div>
+                <div>
+                    <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight mb-2 drop-shadow-sm">Kalkulator Responden Ekonomi</h1>
+                    <p class="text-blue-100 font-medium text-lg md:text-xl drop-shadow-sm">Simulasi Pendapatan & Prediksi Pengeluaran</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- A. INPUT SECTION -->
+        <div class="bg-white/80 backdrop-blur-xl p-8 rounded-3xl shadow-xl shadow-slate-200/50 border border-white">
+            <h2 class="text-xl font-bold mb-6 flex items-center gap-3 text-slate-800 border-b-2 border-slate-100 pb-4">
+                <div class="bg-blue-100 p-2 rounded-lg text-blue-600">
+                    <i data-lucide="activity" style="width: 20px; height: 20px;"></i>
+                </div>
+                A. Form Input Data
+            </h2>
+            
+            <!-- Error Alert -->
+            <div id="error-container" class="hidden mb-6 p-4 bg-red-50 border-l-4 border-red-500 text-red-700 rounded-r-xl flex items-center gap-3 text-sm font-medium shadow-sm">
+                <i data-lucide="alert-circle" style="width: 20px; height: 20px;" class="text-red-500"></i>
+                <span id="error-message"></span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                <div class="space-y-2">
+                    <label class="block text-sm font-bold text-slate-700">1. Tingkat Ekonomi</label>
+                    <select id="level-select" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all shadow-sm text-slate-700 font-medium cursor-pointer">
+                        <option value="">-- Pilih Tingkat Ekonomi --</option>
+                        <!-- Options will be populated by JS -->
+                    </select>
+                </div>
+                <div class="space-y-2">
+                    <label class="block text-sm font-bold text-slate-700">2. Jumlah Anggota Rumah Tangga (ART)</label>
+                    <input id="art-input" type="number" min="1" placeholder="Contoh: 4" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all shadow-sm text-slate-700 font-medium">
+                </div>
+            </div>
+            
+            <button id="btn-calculate" class="w-full md:w-auto px-10 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold rounded-xl transition-all transform hover:-translate-y-1 hover:shadow-lg hover:shadow-indigo-500/30 flex items-center justify-center gap-3">
+                <i data-lucide="calculator" style="width: 20px; height: 20px;"></i>
+                HITUNG PREDIKSI
+            </button>
+        </div>
+
+        <!-- RESULTS SECTION -->
+        <div id="results-container" class="hidden space-y-8 animate-in">
+            
+            <!-- C. RINGKASAN PENDAPATAN -->
+            <div class="bg-white rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-100 overflow-hidden transform transition-all hover:shadow-2xl hover:shadow-indigo-100/50">
+                <div class="bg-gradient-to-r from-blue-500 to-indigo-500 px-8 py-5">
+                    <h3 class="font-bold text-white flex items-center gap-3 text-lg">
+                        <div class="bg-white/20 p-2 rounded-lg">
+                            <i data-lucide="wallet" class="text-white" style="width: 22px; height: 22px;"></i>
+                        </div>
+                        C. Ringkasan Pendapatan
+                    </h3>
+                </div>
+                <div class="p-0 overflow-x-auto">
+                    <table class="w-full text-left text-sm whitespace-nowrap">
+                        <thead class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider">
+                            <tr>
+                                <th class="px-8 py-4 font-bold border-b border-slate-200">Uraian</th>
+                                <th class="px-8 py-4 font-bold text-right border-b border-slate-200">Nilai</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-slate-600">
+                            <tr class="hover:bg-blue-50/50 transition-colors"><td class="px-8 py-4">Tingkat Ekonomi</td><td id="res-level" class="px-8 py-4 text-right font-bold text-slate-800"></td></tr>
+                            <tr class="hover:bg-blue-50/50 transition-colors"><td class="px-8 py-4">Jumlah ART</td><td id="res-art" class="px-8 py-4 text-right font-bold text-slate-800"></td></tr>
+                            <tr class="hover:bg-blue-50/50 transition-colors"><td class="px-8 py-4">Pendapatan Per Kapita / Bulan</td><td id="res-percap-month" class="px-8 py-4 text-right font-semibold"></td></tr>
+                            <tr class="hover:bg-blue-50/50 transition-colors"><td class="px-8 py-4">Pendapatan Per Kapita / Tahun</td><td id="res-percap-year" class="px-8 py-4 text-right font-semibold"></td></tr>
+                            <tr class="bg-indigo-50/80"><td class="px-8 py-4 font-bold text-indigo-900">Pendapatan Rumah Tangga / Bulan</td><td id="res-hh-month" class="px-8 py-4 text-right font-black text-indigo-700 text-base"></td></tr>
+                            <tr class="bg-indigo-100/80"><td class="px-8 py-4 font-bold text-indigo-900 border-b border-indigo-200">Pendapatan Rumah Tangga / Tahun</td><td id="res-hh-year" class="px-8 py-4 text-right font-black text-indigo-700 text-base border-b border-indigo-200"></td></tr>
+                            <tr class="bg-slate-50"><td class="px-8 py-4 text-xs text-slate-500 font-medium">Batas Maks. Pengeluaran (<span id="res-max-pct" class="font-bold"></span>%)</td><td id="res-max-val" class="px-8 py-4 text-right text-xs font-bold text-slate-500"></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- E. OUTPUT PREDIKSI (Tabel 15 & 16) -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- TABEL 15 -->
+                <div class="bg-white rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-100 overflow-hidden transform transition-all hover:shadow-2xl hover:shadow-orange-100/50">
+                    <div class="bg-gradient-to-r from-orange-500 to-amber-500 px-6 py-5">
+                        <h3 class="font-bold text-white flex items-center gap-3 text-lg">
+                            <div class="bg-white/20 p-2 rounded-lg">
+                                <i data-lucide="users" class="text-white" style="width: 22px; height: 22px;"></i>
+                            </div>
+                            15. Pengeluaran Rumah Tangga
+                        </h3>
+                    </div>
+                    <div class="p-0 overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
+                                <tr>
+                                    <th class="px-6 py-4 font-bold w-12 text-center">No</th>
+                                    <th class="px-4 py-4 font-bold">Uraian</th>
+                                    <th class="px-4 py-4 font-bold w-24">Periode</th>
+                                    <th class="px-6 py-4 font-bold text-right">Nilai (Rp)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-slate-600">
+                                <tr class="hover:bg-orange-50/50 transition-colors">
+                                    <td class="px-6 py-4 text-center font-medium text-slate-400">15.a</td>
+                                    <td class="px-4 py-4 font-medium">Pengeluaran listrik</td>
+                                    <td class="px-4 py-4 text-xs font-bold text-slate-400 bg-slate-50 rounded-lg text-center my-2 inline-block ml-2">Bln</td>
+                                    <td id="t15-listrik" class="px-6 py-4 text-right font-semibold text-slate-800"></td>
+                                </tr>
+                                <tr class="hover:bg-orange-50/50 transition-colors">
+                                    <td class="px-6 py-4 text-center font-medium text-slate-400">15.b</td>
+                                    <td class="px-4 py-4 font-medium">Pengeluaran pulsa & internet</td>
+                                    <td class="px-4 py-4 text-xs font-bold text-slate-400 bg-slate-50 rounded-lg text-center my-2 inline-block ml-2">Bln</td>
+                                    <td id="t15-pulsa" class="px-6 py-4 text-right font-semibold text-slate-800"></td>
+                                </tr>
+                                <tr class="bg-orange-100">
+                                    <td colspan="3" class="px-6 py-5 font-bold text-orange-900 border-t border-orange-200">Total Pengeluaran Rumah Tangga <span class="font-normal text-xs ml-1">(Setahun)</span></td>
+                                    <td id="t15-total" class="px-6 py-5 text-right font-black text-orange-700 text-base border-t border-orange-200"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TABEL 16 -->
+                <div class="bg-white rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-100 overflow-hidden transform transition-all hover:shadow-2xl hover:shadow-emerald-100/50">
+                    <div class="bg-gradient-to-r from-emerald-500 to-teal-500 px-6 py-5">
+                        <h3 class="font-bold text-white flex items-center gap-3 text-lg">
+                            <div class="bg-white/20 p-2 rounded-lg">
+                                <i data-lucide="shopping-cart" class="text-white" style="width: 22px; height: 22px;"></i>
+                            </div>
+                            16. Pengeluaran Konsumsi
+                        </h3>
+                    </div>
+                    <div class="p-0 overflow-x-auto">
+                        <table class="w-full text-left text-sm h-full">
+                            <thead class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
+                                <tr>
+                                    <th class="px-6 py-4 font-bold w-12 text-center">No</th>
+                                    <th class="px-4 py-4 font-bold">Uraian</th>
+                                    <th class="px-4 py-4 font-bold w-24">Periode</th>
+                                    <th class="px-6 py-4 font-bold text-right">Nilai (Rp)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-slate-600">
+                                <tr class="hover:bg-emerald-50/50 transition-colors">
+                                    <td class="px-6 py-4 text-center font-medium text-slate-400">16.a</td>
+                                    <td class="px-4 py-4 font-medium">Pengeluaran makanan</td>
+                                    <td class="px-4 py-4 text-xs font-bold text-slate-400 bg-slate-50 rounded-lg text-center my-2 inline-block ml-2">Mgg</td>
+                                    <td id="t16-makanan" class="px-6 py-4 text-right font-semibold text-slate-800"></td>
+                                </tr>
+                                <tr class="hover:bg-emerald-50/50 transition-colors">
+                                    <td class="px-6 py-4 text-center font-medium text-slate-400">16.b</td>
+                                    <td class="px-4 py-4 font-medium">Bukan makanan rutin</td>
+                                    <td class="px-4 py-4 text-xs font-bold text-slate-400 bg-slate-50 rounded-lg text-center my-2 inline-block ml-2">Bln</td>
+                                    <td id="t16-bukan-makanan-bln" class="px-6 py-4 text-right font-semibold text-slate-800"></td>
+                                </tr>
+                                <tr class="hover:bg-emerald-50/50 transition-colors">
+                                    <td class="px-6 py-4 text-center font-medium text-slate-400">16.c</td>
+                                    <td class="px-4 py-4 font-medium">Bukan makanan rutin</td>
+                                    <td class="px-4 py-4 text-xs font-bold text-slate-400 bg-slate-50 rounded-lg text-center my-2 inline-block ml-2">Thn</td>
+                                    <td id="t16-bukan-makanan-thn" class="px-6 py-4 text-right font-semibold text-slate-800"></td>
+                                </tr>
+                                <tr class="bg-emerald-100">
+                                    <td colspan="3" class="px-6 py-5 font-bold text-emerald-900 border-t border-emerald-200">Total Pengeluaran Konsumsi <span class="font-normal text-xs ml-1">(Setahun)</span></td>
+                                    <td id="t16-total" class="px-6 py-5 text-right font-black text-emerald-700 text-base border-t border-emerald-200"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABEL 26 & 27 -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- TABEL 26 -->
+                <div class="bg-white rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-100 overflow-hidden transform transition-all hover:shadow-2xl hover:shadow-rose-100/50">
+                    <div class="bg-gradient-to-r from-rose-500 to-pink-600 px-6 py-5">
+                        <h3 class="font-bold text-white flex items-center gap-3 text-lg">
+                            <div class="bg-white/20 p-2 rounded-lg">
+                                <i data-lucide="building-2" class="text-white" style="width: 22px; height: 22px;"></i>
+                            </div>
+                            26. Rincian Pengeluaran Usaha
+                        </h3>
+                    </div>
+                    <div class="p-0 overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
+                                <tr>
+                                    <th class="px-6 py-4 font-bold w-12 text-center">No</th>
+                                    <th class="px-4 py-4 font-bold">Uraian</th>
+                                    <th class="px-6 py-4 font-bold text-right">Nilai (Rp)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-slate-600">
+                                <tr class="hover:bg-rose-50/50 transition-colors"><td class="px-6 py-4 text-center font-medium text-slate-400">26.a</td><td class="px-4 py-4 font-medium">Upah, gaji, jaminan sosial</td><td id="t26-upah" class="px-6 py-4 text-right font-semibold text-slate-800"></td></tr>
+                                <tr class="hover:bg-rose-50/50 transition-colors"><td class="px-6 py-4 text-center font-medium text-slate-400">26.b</td><td class="px-4 py-4 font-medium">Biaya produksi</td><td id="t26-produksi" class="px-6 py-4 text-right font-semibold text-slate-800"></td></tr>
+                                <tr class="hover:bg-rose-50/50 transition-colors"><td class="px-6 py-4 text-center font-medium text-slate-400">26.c</td><td class="px-4 py-4 font-medium">Biaya lainnya</td><td id="t26-lainnya" class="px-6 py-4 text-right font-semibold text-slate-800"></td></tr>
+                                <tr class="hover:bg-rose-50/50 transition-colors"><td class="px-6 py-4 text-center font-medium text-slate-400">26.d</td><td class="px-4 py-4 font-medium">Biaya operasional (listrik, dll)</td><td id="t26-operasional" class="px-6 py-4 text-right font-semibold text-slate-800"></td></tr>
+                                <tr class="hover:bg-rose-50/50 transition-colors"><td class="px-6 py-4 text-center font-medium text-slate-400">26.e</td><td class="px-4 py-4 font-medium">Biaya non-operasional</td><td id="t26-non" class="px-6 py-4 text-right font-semibold text-slate-800"></td></tr>
+                                <tr class="bg-rose-100">
+                                    <td class="px-6 py-5 text-center font-bold text-rose-900 border-t border-rose-200">26.f</td>
+                                    <td class="px-4 py-5 font-bold text-rose-900 border-t border-rose-200">Total Pengeluaran Usaha <span class="font-normal text-xs ml-1">(a+b+c+d+e)</span></td>
+                                    <td id="t26-total" class="px-6 py-5 text-right font-black text-rose-700 text-base border-t border-rose-200"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TABEL 27 -->
+                <div class="bg-white rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-100 overflow-hidden transform transition-all hover:shadow-2xl hover:shadow-teal-100/50">
+                    <div class="bg-gradient-to-r from-teal-500 to-emerald-400 px-6 py-5">
+                        <h3 class="font-bold text-white flex items-center gap-3 text-lg">
+                            <div class="bg-white/20 p-2 rounded-lg">
+                                <i data-lucide="trending-up" class="text-white" style="width: 22px; height: 22px;"></i>
+                            </div>
+                            27. Rincian Pendapatan Usaha
+                        </h3>
+                    </div>
+                    <div class="p-0 overflow-x-auto">
+                        <table class="w-full text-left text-sm h-full">
+                            <thead class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
+                                <tr>
+                                    <th class="px-6 py-4 font-bold w-12 text-center">No</th>
+                                    <th class="px-4 py-4 font-bold">Uraian</th>
+                                    <th class="px-6 py-4 font-bold text-right">Nilai (Rp)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-slate-600">
+                                <tr class="hover:bg-teal-50/50 transition-colors"><td class="px-6 py-4 text-center font-medium text-slate-400">27.a</td><td class="px-4 py-4 font-medium">Nilai produksi/penjualan</td><td id="t27-penjualan" class="px-6 py-4 text-right font-semibold text-slate-800"></td></tr>
+                                <tr class="hover:bg-teal-50/50 transition-colors"><td class="px-6 py-4 text-center font-medium text-slate-400">27.b</td><td class="px-4 py-4 font-medium">Pendapatan lainnya</td><td id="t27-lainnya" class="px-6 py-4 text-right font-semibold text-slate-800"></td></tr>
+                                <tr class="bg-teal-100">
+                                    <td class="px-6 py-5 text-center font-bold text-teal-900 border-t border-teal-200">27.c</td>
+                                    <td class="px-4 py-5 font-bold text-teal-900 border-t border-teal-200">Total Pendapatan Usaha <span class="font-normal text-xs ml-1">(a+b)</span></td>
+                                    <td id="t27-total" class="px-6 py-5 text-right font-black text-teal-700 text-base border-t border-teal-200"></td>
+                                </tr>
+                                <!-- Filler rows to match height with Table 26 -->
+                                <tr><td colspan="3" class="px-6 py-[27px] border-none bg-slate-50/30"></td></tr>
+                                <tr><td colspan="3" class="px-6 py-[26px] border-none bg-slate-50/30"></td></tr>
+                                <tr><td colspan="3" class="px-6 py-[27px] border-none bg-slate-50/30"></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- F. RINGKASAN AKHIR -->
+            <div class="bg-white rounded-3xl shadow-2xl shadow-indigo-200/40 border border-slate-100 overflow-hidden mb-12">
+                <div class="bg-gradient-to-r from-slate-800 to-slate-900 px-8 py-6">
+                    <h3 class="font-bold text-white flex items-center gap-3 text-xl tracking-wide">
+                        <div class="bg-green-500/20 p-2 rounded-xl border border-green-500/30">
+                            <i data-lucide="check-circle-2" class="text-green-400" style="width: 24px; height: 24px;"></i>
+                        </div>
+                        F. Ringkasan Akhir (Validasi)
+                    </h3>
+                </div>
+                <div class="p-0 overflow-x-auto">
+                    <table class="w-full text-left text-sm md:text-base">
+                        <tbody class="divide-y divide-slate-100">
+                            <tr class="hover:bg-slate-50 transition-colors">
+                                <td class="px-8 py-5 font-bold text-slate-700">Pendapatan Rumah Tangga / Bulan</td>
+                                <td id="ringkasan-hh-month" class="px-8 py-5 text-right font-black text-slate-900"></td>
+                            </tr>
+                            <tr class="bg-blue-50/60">
+                                <td class="px-8 py-5 font-bold text-blue-900">Pendapatan Rumah Tangga / Tahun</td>
+                                <td id="ringkasan-hh-year" class="px-8 py-5 text-right font-black text-blue-700 text-lg"></td>
+                            </tr>
+                            
+                            <tr class="hover:bg-slate-50 transition-colors"><td class="px-8 py-4 pl-14 text-slate-600 border-t-2 border-slate-200 flex items-center gap-2"><div class="w-2 h-2 rounded-full bg-orange-400"></div> Total Pengeluaran Rumah Tangga</td><td id="ringkasan-t15" class="px-8 py-4 text-right font-bold text-slate-700 border-t-2 border-slate-200"></td></tr>
+                            <tr class="hover:bg-slate-50 transition-colors"><td class="px-8 py-4 pl-14 text-slate-600 flex items-center gap-2"><div class="w-2 h-2 rounded-full bg-emerald-400"></div> Total Pengeluaran Konsumsi</td><td id="ringkasan-t16" class="px-8 py-4 text-right font-bold text-slate-700"></td></tr>
+                            <tr class="hover:bg-slate-50 transition-colors"><td class="px-8 py-4 pl-14 text-slate-600 flex items-center gap-2"><div class="w-2 h-2 rounded-full bg-rose-400"></div> Total Pengeluaran Usaha</td><td id="ringkasan-t26" class="px-8 py-4 text-right font-bold text-slate-700"></td></tr>
+                            
+                            <tr class="bg-red-50/80">
+                                <td class="px-8 py-6 font-bold text-red-900 border-t-2 border-red-200">Total Pengeluaran Keseluruhan (Setahun)</td>
+                                <td id="ringkasan-total-exp" class="px-8 py-6 text-right font-black text-red-700 text-xl border-t-2 border-red-200 drop-shadow-sm"></td>
+                            </tr>
+                            
+                            <tr class="bg-gradient-to-r from-green-50 to-emerald-50">
+                                <td class="px-8 py-6 font-extrabold text-green-900 border-t-4 border-green-200 text-lg">Sisa Pendapatan / Tabungan (Setahun)</td>
+                                <td id="ringkasan-sisa" class="px-8 py-6 text-right font-black text-green-700 text-2xl border-t-4 border-green-200 drop-shadow-md"></td>
+                            </tr>
+                            
+                            <tr class="bg-slate-50">
+                                <td class="px-8 py-5 font-bold text-slate-700 uppercase text-xs tracking-wider">Status Validasi Sistem</td>
+                                <td class="px-8 py-5 text-right" id="status-container">
+                                    <!-- Status diisi oleh JS -->
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script Logika Aplikasi (TIDAK ADA YANG DIUBAH) -->
+    <script>
+        // Inisialisasi ikon Lucide
+        lucide.createIcons();
+
+        // Data Referensi Klasifikasi Ekonomi
+        const ECONOMIC_LEVELS = [
+            { id: 1, name: "Sangat Rendah", perCapita: 250000, maxExpPct: 90 },
+            { id: 2, name: "Rendah", perCapita: 750000, maxExpPct: 88 },
+            { id: 3, name: "Menengah Bawah", perCapita: 1000000, maxExpPct: 86 },
+            { id: 4, name: "Menengah", perCapita: 1800000, maxExpPct: 84 },
+            { id: 5, name: "Menengah Atas", perCapita: 5000000, maxExpPct: 82 },
+            { id: 6, name: "Tinggi", perCapita: 8000000, maxExpPct: 80 },
+            { id: 7, name: "Sangat Tinggi", perCapita: 10000000, maxExpPct: 78 },
+        ];
+
+        // Helper Formatter Rupiah
+        const formatRp = (angka) => {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(angka || 0);
+        };
+
+        // Populate Select Options
+        const selectElement = document.getElementById('level-select');
+        ECONOMIC_LEVELS.forEach(level => {
+            const option = document.createElement('option');
+            option.value = level.id;
+            option.textContent = `${level.name} (${formatRp(level.perCapita)}/Kapita)`;
+            selectElement.appendChild(option);
+        });
+
+        // Event Listener Tombol Hitung
+        document.getElementById('btn-calculate').addEventListener('click', () => {
+            const errorContainer = document.getElementById('error-container');
+            const errorMessage = document.getElementById('error-message');
+            const resultsContainer = document.getElementById('results-container');
+            
+            errorContainer.classList.add('hidden');
+            
+            const selectedLevelId = selectElement.value;
+            const artCount = document.getElementById('art-input').value;
+
+            // Validasi Input
+            if (!selectedLevelId) {
+                errorMessage.textContent = 'Pilih tingkat ekonomi terlebih dahulu.';
+                errorContainer.classList.remove('hidden');
+                resultsContainer.classList.add('hidden');
+                return;
+            }
+
+            const art = parseInt(artCount);
+            if (isNaN(art) || art < 1) {
+                errorMessage.textContent = 'Jumlah Anggota Rumah Tangga (ART) minimal 1 orang.';
+                errorContainer.classList.remove('hidden');
+                resultsContainer.classList.add('hidden');
+                return;
+            }
+
+            const level = ECONOMIC_LEVELS.find(l => l.id === parseInt(selectedLevelId));
+            
+            // B. PERHITUNGAN OTOMATIS
+            const perCapitaMonth = level.perCapita;
+            const perCapitaYear = perCapitaMonth * 12;
+            const hhMonth = perCapitaMonth * art;
+            const hhYear = hhMonth * 12;
+
+            // D. BATAS MAKSIMUM PENGELUARAN
+            const maxExpTotalYear = hhYear * (level.maxExpPct / 100);
+
+            // ALOKASI DISTRIBUSI PENGELUARAN (Simulasi Proporsional)
+            const tab15YearTotal = Math.floor(maxExpTotalYear * 0.05);
+            const tab16YearTotal = Math.floor(maxExpTotalYear * 0.45);
+            const tab26YearTotal = maxExpTotalYear - tab15YearTotal - tab16YearTotal;
+
+            // TABEL 15: Pengeluaran Rumah Tangga
+            const listrikYear = Math.floor(tab15YearTotal * 0.6);
+            const pulsaYear = tab15YearTotal - listrikYear;
+            const t15 = {
+                listrikMonth: Math.floor(listrikYear / 12),
+                listrikYear,
+                pulsaMonth: Math.floor(pulsaYear / 12),
+                pulsaYear,
+                totalYear: tab15YearTotal
+            };
+
+            // TABEL 16: Pengeluaran Konsumsi Rumah Tangga
+            const makananYear = Math.floor(tab16YearTotal * 0.6);
+            const bukanMakananRutinBulanYear = Math.floor(tab16YearTotal * 0.3);
+            const bukanMakananRutinTahun = tab16YearTotal - makananYear - bukanMakananRutinBulanYear;
+            const t16 = {
+                makananWeek: Math.floor(makananYear / 52),
+                makananYear,
+                bukanMakananRutinMonth: Math.floor(bukanMakananRutinBulanYear / 12),
+                bukanMakananRutinBulanYear,
+                bukanMakananRutinTahun,
+                totalYear: tab16YearTotal
+            };
+
+            // TABEL 26: Rincian Pengeluaran Usaha
+            const upah = Math.floor(tab26YearTotal * 0.3);
+            const produksi = Math.floor(tab26YearTotal * 0.4);
+            const biayaLain = Math.floor(tab26YearTotal * 0.05);
+            const operasional = Math.floor(tab26YearTotal * 0.2);
+            const nonOperasional = tab26YearTotal - upah - produksi - biayaLain - operasional;
+            const t26 = {
+                upah, produksi, biayaLain, operasional, nonOperasional,
+                total: tab26YearTotal
+            };
+
+            // TABEL 27: Rincian Pendapatan Usaha
+            const t27Total = Math.floor(tab26YearTotal * 1.35); // Simulasi Profit 35%
+            const penjualan = Math.floor(t27Total * 0.9);
+            const pendapatanLain = t27Total - penjualan;
+            const t27 = {
+                penjualan, pendapatanLain, total: t27Total
+            };
+
+            // SISA PENDAPATAN / TABUNGAN (G. VALIDASI)
+            const totalPengeluaranKeseluruhan = tab15YearTotal + tab16YearTotal + tab26YearTotal;
+            const sisaPendapatan = hhYear - totalPengeluaranKeseluruhan;
+
+            // ==========================================
+            // RENDER OUTPUT KE DOM
+            // ==========================================
+
+            // Ringkasan Pendapatan
+            document.getElementById('res-level').textContent = level.name;
+            document.getElementById('res-art').textContent = `${art} Orang`;
+            document.getElementById('res-percap-month').textContent = formatRp(perCapitaMonth);
+            document.getElementById('res-percap-year').textContent = formatRp(perCapitaYear);
+            document.getElementById('res-hh-month').textContent = formatRp(hhMonth);
+            document.getElementById('res-hh-year').textContent = formatRp(hhYear);
+            document.getElementById('res-max-pct').textContent = level.maxExpPct;
+            document.getElementById('res-max-val').textContent = formatRp(maxExpTotalYear);
+
+            // Tabel 15
+            document.getElementById('t15-listrik').textContent = formatRp(t15.listrikMonth);
+            document.getElementById('t15-pulsa').textContent = formatRp(t15.pulsaMonth);
+            document.getElementById('t15-total').textContent = formatRp(t15.totalYear);
+
+            // Tabel 16
+            document.getElementById('t16-makanan').textContent = formatRp(t16.makananWeek);
+            document.getElementById('t16-bukan-makanan-bln').textContent = formatRp(t16.bukanMakananRutinMonth);
+            document.getElementById('t16-bukan-makanan-thn').textContent = formatRp(t16.bukanMakananRutinTahun);
+            document.getElementById('t16-total').textContent = formatRp(t16.totalYear);
+
+            // Tabel 26
+            document.getElementById('t26-upah').textContent = formatRp(t26.upah);
+            document.getElementById('t26-produksi').textContent = formatRp(t26.produksi);
+            document.getElementById('t26-lainnya').textContent = formatRp(t26.biayaLain);
+            document.getElementById('t26-operasional').textContent = formatRp(t26.operasional);
+            document.getElementById('t26-non').textContent = formatRp(t26.nonOperasional);
+            document.getElementById('t26-total').textContent = formatRp(t26.total);
+
+            // Tabel 27
+            document.getElementById('t27-penjualan').textContent = formatRp(t27.penjualan);
+            document.getElementById('t27-lainnya').textContent = formatRp(t27.pendapatanLain);
+            document.getElementById('t27-total').textContent = formatRp(t27.total);
+
+            // Ringkasan Akhir
+            document.getElementById('ringkasan-hh-month').textContent = formatRp(hhMonth);
+            document.getElementById('ringkasan-hh-year').textContent = formatRp(hhYear);
+            document.getElementById('ringkasan-t15').textContent = formatRp(t15.totalYear);
+            document.getElementById('ringkasan-t16').textContent = formatRp(t16.totalYear);
+            document.getElementById('ringkasan-t26').textContent = formatRp(t26.total);
+            document.getElementById('ringkasan-total-exp').textContent = formatRp(totalPengeluaranKeseluruhan);
+            document.getElementById('ringkasan-sisa').textContent = formatRp(sisaPendapatan);
+
+            // Status Badge
+            const statusContainer = document.getElementById('status-container');
+            if (sisaPendapatan >= 0) {
+                statusContainer.innerHTML = `
+                    <span class="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-green-400 to-emerald-500 text-white text-sm font-bold rounded-full shadow-md shadow-green-200">
+                        <i data-lucide="check-circle-2" style="width: 18px; height: 18px;"></i> VALID & SURPLUS
+                    </span>
+                `;
+            } else {
+                statusContainer.innerHTML = `
+                    <span class="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-red-500 to-rose-600 text-white text-sm font-bold rounded-full shadow-md shadow-red-200">
+                        <i data-lucide="alert-circle" style="width: 18px; height: 18px;"></i> DEFISIT (TIDAK VALID)
+                    </span>
+                `;
+            }
+
+            // Render ulang ikon Lucide untuk elemen status yang baru dimuat ulang
+            lucide.createIcons();
+
+            // Tampilkan Hasil
+            resultsContainer.classList.remove('hidden');
+        });
+    </script>
+</body>
+</html>
